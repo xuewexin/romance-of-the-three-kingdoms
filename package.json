@@ -4,7 +4,7 @@
   "description": "乱世残卷：建安魔障 - 三国题材卡牌构筑肉鸽游戏",
   "type": "module",
   "scripts": {
-    "dev": "vite --host --port 5173",
+    "dev": "vite --host --port 5199",
     "build": "tsc && vite build",
     "preview": "vite preview"
   },

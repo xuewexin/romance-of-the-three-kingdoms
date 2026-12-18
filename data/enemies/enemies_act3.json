@@ -1,55 +1,59 @@
 [
   {
     "enemy_id": "enemy_water_soldier",
-    "name": "江东死士",
-    "title": "死战不退",
-    "max_hp_range": [72, 80],
+    "name": "荆襄水军死士",
+    "title": "连环楼船水师",
+    "max_hp_range": [62, 70],
     "moves": {
       "WATER_BLADE": {
         "intent_type": "ATTACK",
-        "base_damage": 14,
+        "base_damage": 11,
         "hits": 1,
-        "description": "断浪斩：造成 14 点伤害",
+        "max_consecutive": 2,
+        "description": "跳帮斩：造成 11 点伤害",
         "actions": [
-          { "type": "DEAL_DAMAGE", "value": 14 }
+          { "type": "DEAL_DAMAGE", "value": 11 }
         ]
       },
       "OIL_TORCH": {
         "intent_type": "DEBUFF",
-        "description": "泼油引火：施加 6 层【火油】",
+        "max_consecutive": 1,
+        "description": "投掷猛火油：施加 4 层【火油】",
         "actions": [
-          { "type": "APPLY_BUFF_PLAYER", "buff_id": "OIL_BURN", "stacks": 6 }
+          { "type": "APPLY_BUFF_PLAYER", "buff_id": "OIL_BURN", "stacks": 4 }
         ]
       }
     },
     "ai_pattern": {
       "default_weights": {
-        "WATER_BLADE": 60,
-        "OIL_TORCH": 40
+        "WATER_BLADE": 62,
+        "OIL_TORCH": 38
       }
     }
   },
   {
     "enemy_id": "elite_dian_wei",
     "name": "古之恶来·典韦",
-    "title": "逐虎过涧",
-    "max_hp_range": [140, 150],
+    "title": "逐虎过涧 · 曹公护卫",
+    "max_hp_range": [122, 134],
     "moves": {
       "DEATH_DEFIANCE": {
         "intent_type": "BUFF",
-        "description": "恶来怒吼：获得 6 层【刚烈】（反伤6）与 20 点格挡！",
+        "max_consecutive": 1,
+        "description": "死守帐门：获得 4 层【刚烈】（反伤4）与 16 点格挡！",
         "actions": [
-          { "type": "APPLY_BUFF", "target": "SELF", "buff_id": "THORNS", "stacks": 6 },
-          { "type": "GAIN_BLOCK", "target": "SELF", "value": 20 }
+          { "type": "APPLY_BUFF", "target": "SELF", "buff_id": "THORNS", "stacks": 4 },
+          { "type": "GAIN_BLOCK", "target": "SELF", "value": 16 }
         ]
       },
       "DUAL_HALBERD": {
         "intent_type": "MULTI_ATTACK",
-        "base_damage": 10,
+        "base_damage": 8,
         "hits": 2,
-        "description": "双戟重劈：造成 10x2 点巨力伤害！",
+        "max_consecutive": 2,
+        "description": "八十斤双铁戟：造成 8x2 点巨力重劈！",
         "actions": [
-          { "type": "DEAL_MULTI_DAMAGE", "value": 10, "hits": 2 }
+          { "type": "DEAL_MULTI_DAMAGE", "value": 8, "hits": 2 }
         ]
       }
     },
@@ -63,43 +67,46 @@
   },
   {
     "enemy_id": "boss_cao_cao",
-    "name": "魏武霸王·曹操",
-    "title": "治世能臣，乱世奸雄",
-    "max_hp_range": [360, 380],
+    "name": "魏武丞相·曹操",
+    "title": "治世能臣，乱世英雄",
+    "max_hp_range": [305, 330],
     "moves": {
       "HEROIC_BALLAD": {
         "intent_type": "BUFF",
-        "description": "短歌行·对酒当歌：获得 4 点【武力】与 25 点格挡！",
+        "max_consecutive": 1,
+        "description": "横槊赋诗·短歌行：获得 2 点【武力】与 20 点格挡！",
         "actions": [
-          { "type": "APPLY_BUFF", "target": "SELF", "buff_id": "STRENGTH", "stacks": 4 },
-          { "type": "GAIN_BLOCK", "target": "SELF", "value": 25 }
+          { "type": "APPLY_BUFF", "target": "SELF", "buff_id": "STRENGTH", "stacks": 2 },
+          { "type": "GAIN_BLOCK", "target": "SELF", "value": 20 }
         ]
       },
       "YITIAN_SWORD": {
         "intent_type": "ATTACK",
-        "base_damage": 26,
+        "base_damage": 20,
         "hits": 1,
-        "description": "倚天贯日：造成 26 点极烈穿心剑气！",
+        "max_consecutive": 2,
+        "description": "倚天青锋：造成 20 点锐利剑斩！",
         "actions": [
-          { "type": "DEAL_DAMAGE", "value": 26 }
+          { "type": "DEAL_DAMAGE", "value": 20 }
         ]
       },
       "ALL_HEROES_SURRENDER": {
         "intent_type": "MULTI_ATTACK",
-        "base_damage": 8,
+        "base_damage": 6,
         "hits": 4,
-        "description": "周公吐哺·天下归心：造成 8x4 点连击，并施加 2 层【破绽】！",
+        "max_consecutive": 1,
+        "description": "周公吐哺·虎豹齐驱：造成 6x4 点连击，并施加 1 层【破绽】！",
         "actions": [
-          { "type": "DEAL_MULTI_DAMAGE", "value": 8, "hits": 4 },
-          { "type": "APPLY_BUFF_PLAYER", "buff_id": "VULNERABLE", "stacks": 2 }
+          { "type": "DEAL_MULTI_DAMAGE", "value": 6, "hits": 4 },
+          { "type": "APPLY_BUFF_PLAYER", "buff_id": "VULNERABLE", "stacks": 1 }
         ]
       }
     },
     "ai_pattern": {
       "turn_1": "HEROIC_BALLAD",
       "default_weights": {
-        "YITIAN_SWORD": 45,
-        "ALL_HEROES_SURRENDER": 35,
+        "YITIAN_SWORD": 46,
+        "ALL_HEROES_SURRENDER": 34,
         "HEROIC_BALLAD": 20
       }
     }

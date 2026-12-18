@@ -10,6 +10,7 @@ import { GainBlockAction } from './actions/GainBlockAction.ts';
 import { DrawCardAction } from './actions/DrawCardAction.ts';
 import { ApplyBuffAction } from './actions/ApplyBuffAction.ts';
 import { DiscardCardAction } from './actions/DiscardCardAction.ts';
+import { SvgCharacters } from '../vfx/SvgCharacters.ts';
 
 export type BattlePhase =
   | 'BATTLE_START'
@@ -27,6 +28,7 @@ export class BattleStateMachine {
   public playedTagsThisTurn: string[] = [];
   public cardsPlayedThisTurn: number = 0;
   public totalCardsPlayedThisBattle: number = 0;
+  public battleSpeed: number = 1.0;
 
   public player: PlayerUnit;
   public enemies: EnemyUnit[];
@@ -42,6 +44,12 @@ export class BattleStateMachine {
   public uiNotify: (msg: string) => void;
   public onBattleEnd: (victory: boolean) => void;
   public onStateChange?: () => void;
+  public onPlayerTurnBeginHook?: () => void;
+  public baseDrawPerTurn: number = 5;
+  public bondBlockPerTurn: number = 0;
+  public bondExtraDraw: number = 0;
+  public hasLethalImmunity: boolean = false;
+  public lethalImmunityUsed: boolean = false;
 
   constructor(
     player: PlayerUnit,
@@ -128,8 +136,19 @@ export class BattleStateMachine {
     this.playedTagsThisTurn = [];
     this.cardsPlayedThisTurn = 0;
 
+    // Decay/reset previous turn shield & turn-scoped guards BEFORE gaining new turn block
+    this.player.onTurnStart();
+    if (this.onPlayerTurnBeginHook) {
+      this.onPlayerTurnBeginHook();
+    }
+
     // Reset Energy
     this.player.resetEnergy();
+
+    // General Bond recurring start-of-turn shield
+    if (this.bondBlockPerTurn > 0) {
+      this.actionQueue.addToBottom(new GainBlockAction(this.player, this.bondBlockPerTurn), this);
+    }
 
     // Red Hare relic bonus
     if (this.turnCount === 1) {
@@ -154,8 +173,8 @@ export class BattleStateMachine {
       this.uiNotify(`【草船借箭】得手：引得万箭，额外抽 ${draws} 张牌！`);
     }
 
-    // Draw cards: 5 cards standard
-    let drawCount = 5;
+    // Draw cards: 5 cards standard + bond draw bonus
+    let drawCount = (this.baseDrawPerTurn || 5) + (this.bondExtraDraw || 0);
     if (this.turnCount === 1) {
       if (this.relics.some((r) => r.id === 'relic_bell')) {
         drawCount += 2;
@@ -189,7 +208,7 @@ export class BattleStateMachine {
 
     // 核心等待：必须等待抽牌与回合初始行动全数进入手牌完毕，再允许玩家操作
     while (this.actionQueue.isBusy()) {
-      await new Promise((res) => setTimeout(res, 40));
+      await new Promise((res) => setTimeout(res, Math.max(10, Math.round(40 / (this.battleSpeed || 1.0)))));
     }
 
     this.phase = 'PLAYER_ACTION';
@@ -230,9 +249,21 @@ export class BattleStateMachine {
       this.deckManager.discardCard(card);
     }
 
-    // Sound
+    // Sound & Seer Skill Announcement Banner
     if (this.soundEngine) {
       this.soundEngine.playCardPlay();
+      if (card.type === 'ATTACK') {
+        const isBigStrike =
+          (card.base_stats?.damage ?? 0) >= 12 ||
+          card.rarity === 'RARE' ||
+          card.tags?.includes('HEAVY') ||
+          card.tags?.includes('DRAGON');
+        this.soundEngine.playCharacterVoice(this.player.id, isBigStrike ? 'crit' : 'attack');
+      }
+    }
+    if (this.vfxManager) {
+      const playerAvatar = SvgCharacters.getUnitImageUrl(this.player.id || 'ZHAO_YUN');
+      this.vfxManager.playSkillAnnounceBanner(this.player.name, card.name, playerAvatar, true);
     }
 
     // Relic triggers: 孟德新书 (every 10 cards)
@@ -359,6 +390,19 @@ export class BattleStateMachine {
         break;
       }
 
+      case 'HEAL': {
+        const healAmt = rawVal || def.value || 6;
+        const actual = source.heal(healAmt);
+        if (this.soundEngine && actual > 0) {
+          this.soundEngine.playHeal();
+        }
+        if (this.vfxManager && actual > 0) {
+          this.vfxManager.spawnDamageText(source, actual, 'HEAL');
+        }
+        this.uiNotify(`战阵医治：恢复 ${actual} 点气血！`);
+        break;
+      }
+
       case 'LOSE_HP': {
         source.loseHpDirectly(rawVal);
         if (this.vfxManager) this.vfxManager.spawnDamageText(source, rawVal, 'HP_LOSS');
@@ -374,7 +418,7 @@ export class BattleStateMachine {
         ['VULNERABLE', 'WEAK', 'FRAIL', 'OIL_BURN'].forEach((id) => {
           delete source.buffs[id];
         });
-        this.uiNotify('拔除体内一切煞气与负面状态！');
+        this.uiNotify('拔除体内一切伤毒与负面状态！');
         break;
       }
 
@@ -692,13 +736,24 @@ export class BattleStateMachine {
     this.phase = 'ENEMY_ACTION';
     for (const enemy of this.enemies) {
       if (!enemy.isDead()) {
+        enemy.onTurnStart();
+        const moveName = enemy.getCurrentMoveName();
+        if (this.soundEngine) {
+          const isFierce = enemy.intent.type === 'MULTI_ATTACK' || (enemy.intent.damage ?? 0) >= 14;
+          this.soundEngine.playCharacterVoice(enemy.enemy_id, isFierce ? 'crit' : 'attack');
+        }
+        if (this.vfxManager) {
+          const enemyAvatar = SvgCharacters.getUnitImageUrl(enemy.enemy_id);
+          this.vfxManager.playSkillAnnounceBanner(enemy.name, moveName, enemyAvatar, false);
+        }
+        await new Promise((r) => setTimeout(r, Math.max(20, Math.round(260 / (this.battleSpeed || 1.0)))));
         await enemy.executeMove(this);
       }
     }
 
     // Wait until all enemy actions finish
     while (this.actionQueue.isBusy()) {
-      await new Promise((res) => setTimeout(res, 60));
+      await new Promise((res) => setTimeout(res, Math.max(15, Math.round(60 / (this.battleSpeed || 1.0)))));
     }
 
     if (this.checkBattleEnd()) return;
@@ -726,15 +781,35 @@ export class BattleStateMachine {
 
   public checkBattleEnd(): boolean {
     if (this.player.isDead()) {
+      if (this.hasLethalImmunity && !this.lethalImmunityUsed) {
+        this.lethalImmunityUsed = true;
+        this.player.currentHp = Math.min(this.player.maxHp, 25);
+        this.player.gainBlock(15);
+        if (this.soundEngine) {
+          this.soundEngine.playHeal();
+        }
+        if (this.vfxManager) {
+          this.vfxManager.spawnDamageText(this.player, 25, 'HEAL');
+        }
+        this.uiNotify('【将星羁绊 · 护主神佑】死里逃生！恢复 25 点气血并获 15 点格挡！');
+        if (this.onStateChange) this.onStateChange();
+        return false;
+      }
       this.phase = 'DEFEAT';
-      if (this.soundEngine) this.soundEngine.playDefeat();
+      if (this.soundEngine) {
+        this.soundEngine.playDefeat();
+        this.soundEngine.playCharacterVoice(this.player.id, 'defeat');
+      }
       this.onBattleEnd(false);
       return true;
     }
 
     if (this.areAllEnemiesDead()) {
       this.phase = 'VICTORY';
-      if (this.soundEngine) this.soundEngine.playVictory();
+      if (this.soundEngine) {
+        this.soundEngine.playVictory();
+        this.soundEngine.playCharacterVoice(this.player.id, 'victory');
+      }
 
       // Guan Yu Starter Relic: 武圣战髯 (Heal 6 HP at end of battle)
       const beard = this.relics.find((r) => r.id === 'relic_beard');

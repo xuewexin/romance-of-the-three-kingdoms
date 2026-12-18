@@ -1,47 +1,64 @@
 // Commercial-grade Game Icons (Zero Emojis, pure vector game icons styled for Three Kingdoms DBG)
 
 export class GameIcons {
-  // 0. 大汉龙纹金印 (Dragon Imperial Seal / Brand Crest)
-  public static readonly DRAGON_SEAL = `
-    <svg viewBox="0 0 32 32" width="24" height="24" class="game-ico ico-seal">
-      <defs>
-        <linearGradient id="seal_grad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#ffd700"/>
-          <stop offset="50%" stop-color="#d4af37"/>
-          <stop offset="100%" stop-color="#996515"/>
-        </linearGradient>
-      </defs>
-      <rect x="3" y="3" width="26" height="26" rx="4" fill="url(#seal_grad)" stroke="#fff" stroke-width="1.2"/>
-      <rect x="6" y="6" width="20" height="20" rx="2" fill="#8b1e28" stroke="#d4af37" stroke-width="1.2"/>
-      <path d="M10 11 L22 11 M16 11 L16 21 M11 16 L21 16 M12 21 L20 21" stroke="#ffd700" stroke-width="1.8" stroke-linecap="round"/>
-    </svg>
+  // 0. 传国玉玺 (Imperial Jade Seal of the Realm - 游戏原画真品·受命于天既寿永昌 螭龙盘钮 金镶玉角)
+  public static readonly IMPERIAL_JADE_SEAL = `
+    <img src="/assets/ui/imperial_seal_header.png" class="game-ico ico-imperial-seal" alt="传国玉玺" style="width:28px;height:28px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 2px 5px rgba(255,215,0,0.4));" />
   `;
 
-  // 1. 五铢方孔铜钱 (Ancient Bronze Coin with Square Hole)
+  // 0-b. 首页与御匾专属超大传国玉玺
+  public static readonly IMPERIAL_JADE_SEAL_LARGE = `
+    <img src="/assets/ui/imperial_seal_majestic.png" class="game-ico ico-imperial-seal-large" alt="传国玉玺" style="width:72px;height:72px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 4px 12px rgba(255,215,0,0.6));" />
+  `;
+
+  // 0-c. 传统大汉龙纹金印 (兼容旧引用)
+  public static readonly DRAGON_SEAL = GameIcons.IMPERIAL_JADE_SEAL;
+
+  // 0-c. 青铜三军虎符令 (Tiger Tally Commander Token)
+  public static readonly TIGER_TALLY = `
+    <img src="/assets/ui/medal_ui_tiger.png" class="game-ico ico-tally" alt="点将虎符" style="width:18px;height:18px;object-fit:contain;vertical-align:middle;" />
+  `;
+
+  // 1. 五铢方孔铜钱 (汉代古铜五铢钱，带暗铜锈与古法包浆)
   public static readonly COIN = `
     <svg viewBox="0 0 32 32" width="20" height="20" class="game-ico ico-coin">
-      <circle cx="16" cy="16" r="14" fill="#c69214" stroke="#785507" stroke-width="2"/>
-      <circle cx="16" cy="16" r="12" fill="none" stroke="#f5d061" stroke-width="1.2"/>
-      <rect x="11.5" y="11.5" width="9" height="9" fill="#1e1808" stroke="#785507" stroke-width="1.5"/>
-      <line x1="8" y1="16" x2="10" y2="16" stroke="#f5d061" stroke-width="1.2"/>
-      <line x1="22" y1="16" x2="24" y2="16" stroke="#f5d061" stroke-width="1.2"/>
-      <line x1="16" y1="8" x2="16" y2="10" stroke="#f5d061" stroke-width="1.2"/>
-      <line x1="16" y1="22" x2="16" y2="24" stroke="#f5d061" stroke-width="1.2"/>
+      <defs>
+        <radialGradient id="wuzhu_grad" cx="45%" cy="45%" r="55%">
+          <stop offset="0%" stop-color="#9a7036"/>
+          <stop offset="60%" stop-color="#6b4c1b"/>
+          <stop offset="90%" stop-color="#3d2c10"/>
+          <stop offset="100%" stop-color="#1f1608"/>
+        </radialGradient>
+      </defs>
+      <circle cx="16" cy="16" r="14" fill="url(#wuzhu_grad)" stroke="#8c6a28" stroke-width="1.8"/>
+      <circle cx="16" cy="16" r="12.2" fill="none" stroke="#d4af37" stroke-width="0.8" opacity="0.6"/>
+      <!-- 方孔 -->
+      <rect x="11.5" y="11.5" width="9" height="9" fill="#140f07" stroke="#8c6a28" stroke-width="1.5"/>
+      <!-- 五铢古篆铭文微缩 -->
+      <line x1="8" y1="16" x2="10.5" y2="16" stroke="#c5a059" stroke-width="1.2"/>
+      <line x1="21.5" y1="16" x2="24" y2="16" stroke="#c5a059" stroke-width="1.2"/>
+      <line x1="16" y1="8" x2="16" y2="10.5" stroke="#c5a059" stroke-width="1.2"/>
+      <line x1="16" y1="21.5" x2="16" y2="24" stroke="#c5a059" stroke-width="1.2"/>
     </svg>
   `;
 
-  // 2. 气血灵玉 / 生命玉璧 (HP Heart / Jade Health Emblem)
+  // 2. 气血灵玉 / 军魄血鉴 (Military Bloodstone Vitality Emblem)
   public static readonly HP_HEART = `
     <svg viewBox="0 0 32 32" width="20" height="20" class="game-ico ico-hp">
       <defs>
-        <linearGradient id="hp_grad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#ff4d4f"/>
-          <stop offset="100%" stop-color="#991b1b"/>
-        </linearGradient>
+        <radialGradient id="bloodstone_grad" cx="40%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#ef4444"/>
+          <stop offset="50%" stop-color="#991b1b"/>
+          <stop offset="100%" stop-color="#450a0a"/>
+        </radialGradient>
       </defs>
-      <path d="M16 29 C4 20 2 12 6 6 C10 1 15 3 16 7 C17 3 22 1 26 6 C30 12 28 20 16 29 Z" 
-            fill="url(#hp_grad)" stroke="#fecaca" stroke-width="1.5" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.5))"/>
-      <path d="M9 7 C7 11 9 16 12 18" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+      <!-- 古代战将护心镜式血魄鉴 -->
+      <path d="M16 4 C22 4 28 8 28 16 C28 24 20 28 16 30 C12 28 4 24 4 16 C4 8 10 4 16 4 Z" 
+            fill="url(#bloodstone_grad)" stroke="#c5a059" stroke-width="1.4" filter="drop-shadow(0 2px 6px rgba(0,0,0,0.8))"/>
+      <path d="M16 8 C20 8 24 11 24 16 C24 21 19 24 16 26 C13 24 8 21 8 16 C8 11 12 8 16 8 Z" 
+            fill="none" stroke="#fca5a5" stroke-width="0.8" opacity="0.5"/>
+      <!-- 血光晶亮高光 -->
+      <ellipse cx="12" cy="11" rx="2.5" ry="1.5" fill="#fecaca" opacity="0.6" transform="rotate(-30 12 11)"/>
     </svg>
   `;
 
@@ -56,34 +73,19 @@ export class GameIcons {
     </svg>
   `;
 
-  // 4. 抽牌堆 (Draw Pile - Stack of War Cards)
+  // 4. 抽牌堆 (Draw Pile - 裁剪自系统功能组件卷轴徽章)
   public static readonly DRAW_PILE = `
-    <svg viewBox="0 0 32 32" width="20" height="20" class="game-ico ico-deck">
-      <rect x="5" y="11" width="16" height="18" rx="2" fill="#1e2430" stroke="#475569" stroke-width="1.5"/>
-      <rect x="8" y="8" width="16" height="18" rx="2" fill="#2d3748" stroke="#64748b" stroke-width="1.5"/>
-      <rect x="11" y="5" width="16" height="18" rx="2" fill="#3b82f6" stroke="#93c5fd" stroke-width="1.5"/>
-      <line x1="15" y1="11" x2="23" y2="11" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
-      <circle cx="19" cy="16" r="3" fill="#ffffff" opacity="0.8"/>
-    </svg>
+    <img src="/assets/ui/sys_scroll_round.png" class="game-ico ico-deck" alt="抽牌堆" style="width:24px;height:24px;object-fit:contain;vertical-align:middle;" />
   `;
 
-  // 5. 弃牌堆 (Discard Pile)
+  // 5. 弃牌堆 (Discard Pile - 裁剪自系统功能组件行军锦囊)
   public static readonly DISCARD_PILE = `
-    <svg viewBox="0 0 32 32" width="20" height="20" class="game-ico ico-discard">
-      <rect x="6" y="8" width="16" height="18" rx="2" transform="rotate(-12 14 17)" fill="#1f2937" stroke="#4b5563" stroke-width="1.5"/>
-      <rect x="10" y="8" width="16" height="18" rx="2" transform="rotate(10 18 17)" fill="#374151" stroke="#6b7280" stroke-width="1.5"/>
-      <path d="M15 12 L21 18 M21 12 L15 18" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
-    </svg>
+    <img src="/assets/ui/sys_bag_round.png" class="game-ico ico-discard" alt="弃牌堆" style="width:24px;height:24px;object-fit:contain;vertical-align:middle;" />
   `;
 
-  // 6. 消耗堆 (Exhaust Pile / Ash Urn)
+  // 6. 消耗堆 (Exhaust Pile - 裁剪自系统功能组件铜鼎宝匣)
   public static readonly EXHAUST_PILE = `
-    <svg viewBox="0 0 32 32" width="20" height="20" class="game-ico ico-exhaust">
-      <path d="M8 25 Q16 28 24 25 L22 14 Q16 12 10 14 Z" fill="#27272a" stroke="#71717a" stroke-width="1.5"/>
-      <path d="M12 13 Q16 5 20 13" stroke="#a1a1aa" stroke-width="1.5" fill="none"/>
-      <circle cx="16" cy="8" r="1.5" fill="#f43f5e"/>
-      <path d="M13 20 Q16 16 19 20" stroke="#f43f5e" stroke-width="1.5" fill="none"/>
-    </svg>
+    <img src="/assets/ui/sys_treasury_round.png" class="game-ico ico-exhaust" alt="消耗堆" style="width:24px;height:24px;object-fit:contain;vertical-align:middle;" />
   `;
 
   // 7. 武技攻击标志 (Attack Swords Icon)
@@ -251,6 +253,73 @@ export class GameIcons {
     </svg>
   `;
 
+  // === 三国阵营神印与神兵装备图标 ===
+  public static readonly FACTION_SHU = `
+    <svg viewBox="0 0 32 32" width="22" height="22" class="game-ico faction-ico-shu">
+      <circle cx="16" cy="16" r="14" fill="#065f46" stroke="#34d399" stroke-width="2"/>
+      <text x="16" y="21" font-family="'Noto Serif SC', serif" font-weight="900" font-size="14" fill="#ecfdf5" text-anchor="middle">蜀</text>
+    </svg>
+  `;
+
+  public static readonly FACTION_WEI = `
+    <svg viewBox="0 0 32 32" width="22" height="22" class="game-ico faction-ico-wei">
+      <circle cx="16" cy="16" r="14" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2"/>
+      <text x="16" y="21" font-family="'Noto Serif SC', serif" font-weight="900" font-size="14" fill="#eff6ff" text-anchor="middle">魏</text>
+    </svg>
+  `;
+
+  public static readonly FACTION_WU = `
+    <svg viewBox="0 0 32 32" width="22" height="22" class="game-ico faction-ico-wu">
+      <circle cx="16" cy="16" r="14" fill="#9a3412" stroke="#fb923c" stroke-width="2"/>
+      <text x="16" y="21" font-family="'Noto Serif SC', serif" font-weight="900" font-size="14" fill="#fff7ed" text-anchor="middle">吴</text>
+    </svg>
+  `;
+
+  public static readonly WEAPON_ICON = `
+    <img src="/assets/ui/sys_bag_round.png" class="game-ico" alt="神兵" style="width:18px;height:18px;object-fit:contain;vertical-align:middle;" />
+  `;
+
+  public static readonly MOUNT_ICON = `
+    <svg viewBox="0 0 24 24" width="18" height="18" class="game-ico">
+      <path d="M4 18 C6 16 8 15 11 15 L12 10 L9 6 C9 6 12 4 15 6 C18 8 17 11 17 12 L19 15 C20 16 21 18 21 20 L3 20 Z" fill="#f59e0b" stroke="#d97706" stroke-width="1.2"/>
+    </svg>
+  `;
+
+  public static readonly TREASURE_ICON = `
+    <svg viewBox="0 0 24 24" width="18" height="18" class="game-ico">
+      <polygon points="12,2 22,8 18,22 6,22 2,8" fill="#8b5cf6" stroke="#c4b5fd" stroke-width="1.2"/>
+      <circle cx="12" cy="12" r="3" fill="#ffd700"/>
+    </svg>
+  `;
+
+  public static readonly SYNERGY_ICON = `
+    <svg viewBox="0 0 24 24" width="18" height="18" class="game-ico">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="#ffd700" stroke-width="2" stroke-dasharray="3 2"/>
+      <path d="M7 17 L17 7 M7 7 L17 17" stroke="#ffd700" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  `;
+
+  public static readonly SETTINGS_GEAR = `
+    <img src="/assets/ui/sys_treasury_round.png" class="game-ico" alt="军机" style="width:18px;height:18px;object-fit:contain;vertical-align:middle;" />
+  `;
+
+  public static readonly SUPPORT_HORN = `
+    <svg viewBox="0 0 24 24" width="20" height="20" class="game-ico">
+      <path d="M4 10 L14 4 L14 20 L4 14 Z M14 9 C16 9 18 10 18 12 C18 14 16 15 14 15 M18 7 C21 8 22 10 22 12 C22 14 21 16 18 17" fill="#fbbf24" stroke="#d97706" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  `;
+
+  public static readonly DECK_BOOK = `
+    <img src="/assets/ui/sys_map_round.png" class="game-ico" alt="秘卷" style="width:18px;height:18px;object-fit:contain;vertical-align:middle;" />
+  `;
+
+  public static readonly HERO_CREST = `
+    <svg viewBox="0 0 24 24" width="20" height="20" class="game-ico">
+      <path d="M12 2 L4 6 V12 C4 17.5 7.4 22.6 12 24 C16.6 22.6 20 17.5 20 12 V6 L12 2 Z" fill="#b91c1c" stroke="#fef08a" stroke-width="1.5"/>
+      <polygon points="12,7 13.5,10.5 17,11 14.5,13.5 15,17 12,15 9,17 9.5,13.5 7,11 10.5,10.5" fill="#fef08a"/>
+    </svg>
+  `;
+
   public static readonly BLESSING_HORSE = `
     <svg viewBox="0 0 24 24" width="20" height="20" class="game-ico">
       <path d="M4 19 C6 17 8 16 11 16 L12 11 L9 7 C9 7 12 5 15 7 C18 9 17 12 17 13 L19 16 C20 17 21 19 21 21 L3 21 Z" fill="#dc2626" stroke="#ffd700" stroke-width="1.5"/>
@@ -317,25 +386,29 @@ export class GameIcons {
     }
   }
 
-  // 18. 地图节点 SVG 辅助方法
+  // 18. 地图节点组件（裁剪自 Three_Kingdoms_game_level_UI 3D 城塞关隘组件）
   public static getMapNodeSvg(type: string): string {
+    const imgStyle = 'width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.85));';
     switch (type) {
       case 'COMBAT':
-        return this.NODE_ENEMY;
+      case 'BATTLE':
+        return `<img src="/assets/ui/node_battle.png" alt="野战关隘" style="${imgStyle}" />`;
       case 'ELITE':
-        return this.NODE_ELITE;
+        return `<img src="/assets/ui/node_elite.png" alt="精英雄关" style="${imgStyle}" />`;
       case 'REST':
-        return this.NODE_REST;
+        return `<img src="/assets/ui/node_rest.png" alt="大军营帐" style="${imgStyle}" />`;
       case 'SHOP':
-        return this.NODE_SHOP;
+        return `<img src="/assets/ui/node_shop.png" alt="西域行商" style="${imgStyle}" />`;
       case 'EVENT':
-        return this.NODE_EVENT;
+        return `<img src="/assets/ui/node_event.png" alt="奇遇哨塔" style="${imgStyle}" />`;
       case 'TREASURE':
-        return this.NODE_TREASURE;
+        return `<img src="/assets/ui/sys_treasury_round.png" alt="军资宝库" style="${imgStyle}" />`;
+      case 'HERO_CAMP':
+        return `<img src="/assets/ui/medal_lvl_dragon.png" alt="点将招贤" style="${imgStyle}" />`;
       case 'BOSS':
-        return this.NODE_BOSS;
+        return `<img src="/assets/ui/node_boss.png" alt="守关主殿" style="${imgStyle}" />`;
       default:
-        return this.NODE_ENEMY;
+        return `<img src="/assets/ui/node_battle.png" alt="战场" style="${imgStyle}" />`;
     }
   }
 }

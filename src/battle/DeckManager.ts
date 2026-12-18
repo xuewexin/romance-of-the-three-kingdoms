@@ -15,7 +15,11 @@ export class DeckManager {
   }
 
   public initialize(cards: CardData[]): void {
-    this.drawPile = this.rng.shuffle(cards.map((c) => ({ ...c })));
+    const cloned = cards.map((c) => ({ ...c }));
+    // Prioritize innate cards near the top of the draw pile (popped from end) while shuffling fairly
+    const innate = this.rng.shuffle(cloned.filter((c) => c.innate));
+    const regular = this.rng.shuffle(cloned.filter((c) => !c.innate));
+    this.drawPile = [...regular, ...innate];
     this.hand = [];
     this.discardPile = [];
     this.exhaustPile = [];

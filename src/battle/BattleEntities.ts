@@ -47,6 +47,12 @@ export class PlayerUnit {
     this.block += amount;
   }
 
+  public heal(amount: number): number {
+    const actual = Math.min(this.maxHp - this.currentHp, amount);
+    this.currentHp += actual;
+    return actual;
+  }
+
   public addBuff(id: string, stacks: number): void {
     this.buffs[id] = (this.buffs[id] || 0) + stacks;
     if (this.buffs[id] <= 0) {
@@ -78,12 +84,20 @@ export class PlayerUnit {
     return this.currentHp <= 0;
   }
 
-  public onTurnEnd(): void {
-    // Check Barricade / 铁桶军阵
+  public onTurnStart(): void {
+    // Shield persists through the enemy's entire turn; at the start of the player's next turn,
+    // Barricade keeps 100%, otherwise 50% of remaining unbroken shield carries over.
     if (!this.buffs.BARRICADE) {
-      this.block = 0;
+      this.block = Math.floor(this.block * 0.5);
     }
 
+    // Clear Kong Cheng (Empty Fort) after it has guarded through the enemy turn
+    if (this.buffs.KONG_CHENG) {
+      delete this.buffs.KONG_CHENG;
+    }
+  }
+
+  public onTurnEnd(): void {
     // Oil burn on player if any
     if (this.buffs.OIL_BURN && this.buffs.OIL_BURN > 0) {
       const burn = this.buffs.OIL_BURN;
@@ -99,11 +113,6 @@ export class PlayerUnit {
         if (this.buffs[id] <= 0) delete this.buffs[id];
       }
     });
-
-    // Clear Kong Cheng if active
-    if (this.buffs.KONG_CHENG) {
-      delete this.buffs.KONG_CHENG;
-    }
   }
 }
 
@@ -119,11 +128,13 @@ export class EnemyUnit {
   public currentMoveKey: string = '';
   public intent: EnemyIntent = { type: 'UNKNOWN', description: '思考中...' };
   public consecutiveMoves: Record<string, number> = {};
+  public instanceIndex: number = 0;
 
   private def: EnemyDef;
 
   constructor(def: EnemyDef, hpRoll: number, instanceIndex: number = 0) {
     this.def = def;
+    this.instanceIndex = instanceIndex;
     this.id = `${def.enemy_id}_${instanceIndex}`;
     this.enemy_id = def.enemy_id;
     this.name = def.name;
@@ -151,6 +162,12 @@ export class EnemyUnit {
     this.block += amount;
   }
 
+  public heal(amount: number): number {
+    const actual = Math.min(this.maxHp - this.currentHp, amount);
+    this.currentHp += actual;
+    return actual;
+  }
+
   public addBuff(id: string, stacks: number): void {
     this.buffs[id] = (this.buffs[id] || 0) + stacks;
     if (this.buffs[id] <= 0) {
@@ -171,14 +188,19 @@ export class EnemyUnit {
 
     let selectedMoveKey = '';
 
-    // Check Turn 1 fixed move
-    if (turnNumber === 1 && this.def.ai_pattern.turn_1) {
+    // Check Turn 1 fixed move (stagger regular multi-enemy squads so Turn 1 isn't identical)
+    const isRegularSquadMate =
+      this.instanceIndex > 0 && !this.enemy_id.startsWith('boss_') && !this.enemy_id.startsWith('elite_');
+    if (turnNumber === 1 && this.def.ai_pattern.turn_1 && !isRegularSquadMate) {
       selectedMoveKey = this.def.ai_pattern.turn_1;
     }
 
-    // Check conditional triggers
+    // Check conditional triggers (respect max_consecutive so HP thresholds don't infinite-loop)
     if (!selectedMoveKey && this.def.ai_pattern.conditional) {
       for (const cond of this.def.ai_pattern.conditional) {
+        const prevCount = this.consecutiveMoves[cond.force_move] || 0;
+        const moveCap = this.def.moves[cond.force_move]?.max_consecutive ?? 1;
+        if (prevCount >= moveCap) continue;
         if (cond.if_self_has_buff && this.buffs[cond.if_self_has_buff]) {
           selectedMoveKey = cond.force_move;
           break;
@@ -193,20 +215,34 @@ export class EnemyUnit {
       }
     }
 
-    // Weighted random fallback
+    // Rule-based weighted random move selection with consecutive cooldown caps
     if (!selectedMoveKey) {
       const weights = { ...this.def.ai_pattern.default_weights };
-      // Filter out moves that exceed max_consecutive
-      for (const [k, count] of Object.entries(this.consecutiveMoves)) {
+      for (const k of Object.keys(weights)) {
         const moveDef = this.def.moves[k];
-        if (moveDef && moveDef.max_consecutive && count >= moveDef.max_consecutive) {
+        if (!moveDef) continue;
+        // Default rule: BUFF / CHARGE / DEBUFF max 1x in a row; ATTACK max 2x in a row
+        const defaultCap =
+          moveDef.intent_type === 'BUFF' || moveDef.intent_type === 'CHARGE' || moveDef.intent_type === 'DEBUFF'
+            ? 1
+            : 2;
+        const maxCons = moveDef.max_consecutive ?? defaultCap;
+        if ((this.consecutiveMoves[k] || 0) >= maxCons) {
           delete weights[k];
+        } else if (
+          this.currentHp < this.maxHp * 0.45 &&
+          (moveDef.intent_type === 'DEFEND' || moveDef.intent_type === 'BUFF')
+        ) {
+          // Tactical adaptation: wounded enemies slightly favor defense/rallying
+          weights[k] = Math.round((weights[k] || 20) * 1.25);
         }
       }
 
       const keys = Object.keys(weights);
       if (keys.length === 0) {
-        keys.push(Object.keys(this.def.moves)[0]);
+        const allMoves = Object.keys(this.def.moves);
+        const alt = allMoves.find((k) => k !== this.currentMoveKey) || allMoves[0];
+        keys.push(alt);
       }
 
       let totalWeight = 0;
@@ -252,6 +288,11 @@ export class EnemyUnit {
     };
   }
 
+  public getCurrentMoveName(): string {
+    const m = this.def.moves[this.currentMoveKey];
+    return m ? (m.description || this.currentMoveKey) : '军阵突袭';
+  }
+
   public async executeMove(ctx: any): Promise<void> {
     if (this.isDead()) return;
     const move = this.def.moves[this.currentMoveKey];
@@ -262,9 +303,12 @@ export class EnemyUnit {
     }
   }
 
-  public onTurnEnd(): void {
+  public onTurnStart(): void {
+    // Enemy block persists through the player's turn and resets when the enemy acts again
     this.block = 0;
+  }
 
+  public onTurnEnd(): void {
     // Oil burn DoT
     if (this.buffs.OIL_BURN && this.buffs.OIL_BURN > 0) {
       const burn = this.buffs.OIL_BURN;

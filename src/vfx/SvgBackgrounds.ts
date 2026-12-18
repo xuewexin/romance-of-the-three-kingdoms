@@ -1,8 +1,20 @@
 // Three Kingdoms atmospheric battle scenery with real painted backgrounds and SVG fallbacks
 
 export class SvgBackgrounds {
+  public static getMapBackground(act: number): string {
+    const bgIndex = Math.min(Math.max(1, act), 4);
+    const bgUrl = `/assets/backgrounds/bg_map_act${bgIndex}.jpg`;
+    return `
+      <div class="scenery-bg map-scenery-bg">
+        <img src="${bgUrl}" class="real-scenery-bg-img" alt="三国战役舆图"
+             onerror="this.style.display='none';" />
+        <div class="scenery-overlay-vignette"></div>
+      </div>
+    `;
+  }
+
   public static getActBackground(act: number): string {
-    const bgIndex = Math.min(Math.max(1, act), 3);
+    const bgIndex = Math.min(Math.max(1, act), 4);
     const bgUrl = `/assets/backgrounds/bg_act${bgIndex}.jpg`;
 
     return `

@@ -1,0 +1,73 @@
+{
+  "character": "guanyu",
+  "frameSize": [
+    480,
+    640
+  ],
+  "facing": "right",
+  "note": "样板序列帧：idle/defend/victory/defeat 循环播放；attack 播放一次后回到 idle。frames-webp 为运行时压缩帧，frames 为 PNG 源。",
+  "actions": {
+    "idle": {
+      "frames": [
+        "frames-webp/idle_1.webp",
+        "frames-webp/idle_2.webp"
+      ],
+      "pngFrames": [
+        "frames/idle_1.png",
+        "frames/idle_2.png"
+      ],
+      "loop": true,
+      "frameMs": 900
+    },
+    "attack": {
+      "frames": [
+        "frames-webp/attack_1.webp",
+        "frames-webp/attack_2.webp",
+        "frames-webp/attack_3.webp"
+      ],
+      "pngFrames": [
+        "frames/attack_1.png",
+        "frames/attack_2.png",
+        "frames/attack_3.png"
+      ],
+      "loop": false,
+      "frameMs": 180
+    },
+    "defend": {
+      "frames": [
+        "frames-webp/defend_1.webp",
+        "frames-webp/defend_2.webp"
+      ],
+      "pngFrames": [
+        "frames/defend_1.png",
+        "frames/defend_2.png"
+      ],
+      "loop": true,
+      "frameMs": 500
+    },
+    "victory": {
+      "frames": [
+        "frames-webp/victory_1.webp",
+        "frames-webp/victory_2.webp"
+      ],
+      "pngFrames": [
+        "frames/victory_1.png",
+        "frames/victory_2.png"
+      ],
+      "loop": true,
+      "frameMs": 800
+    },
+    "defeat": {
+      "frames": [
+        "frames-webp/defeat_1.webp",
+        "frames-webp/defeat_2.webp"
+      ],
+      "pngFrames": [
+        "frames/defeat_1.png",
+        "frames/defeat_2.png"
+      ],
+      "loop": true,
+      "frameMs": 1000
+    }
+  }
+}

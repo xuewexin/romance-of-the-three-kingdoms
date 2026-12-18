@@ -1,0 +1,18 @@
+{
+  "bgm": {
+    "files": ["bgm_act1.wav", "bgm_act2.wav", "bgm_act3.wav", "bgm_act4.wav"],
+    "status": "done",
+    "note": "WAV 未压缩，后续可用 ffmpeg 转 MP3/OGG 减小体积；SoundEngine.playBGM(act) 循环播放。"
+  },
+  "voice": {
+    "states": ["attack", "crit", "victory", "defeat"],
+    "characters": {
+      "guanyu": { "id": "GUAN_YU", "status": "done" },
+      "zhugeliang": { "id": "ZHUGE_LIANG", "status": "done" },
+      "ganning": { "id": "GAN_NING", "status": "done" },
+      "caocao": { "id": "CAO_CAO", "status": "done" },
+      "lvbu": { "id": "LU_BU", "status": "done", "pending": [], "done": ["attack", "crit", "victory", "defeat"] }
+    },
+    "note": "其余 25 名武将语音待后续批次；SoundEngine.playCharacterVoice(id, state) 在文件缺失时静默跳过。"
+  }
+}

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-canvas-width="1280" data-canvas-height="820" style="width:1280px;height:820px;">
+<head>
+  <meta charset="UTF-8">
+  <title>关羽 · 序列帧动态样板</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1280px; height: 820px; background: #12100d; }
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      color: #e8dcc0;
+    }
+    [data-canvas-root] {
+      width: 1280px; height: 820px;
+      display: flex; flex-direction: column;
+      background:
+        radial-gradient(ellipse 80% 60% at 30% 20%, rgba(64, 52, 30, 0.35), transparent 60%),
+        linear-gradient(160deg, #1a1712 0%, #100e0b 100%);
+    }
+
+    /* 顶栏 */
+    header {
+      height: 76px; padding: 0 32px;
+      display: flex; align-items: baseline; gap: 18px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    header h1 { font-size: 26px; color: #f0d98c; letter-spacing: 2px; font-weight: 700; }
+    header .sub { font-size: 14px; color: #9c8f6e; }
+    header .tag {
+      margin-left: auto; font-size: 13px; color: #c9b87a;
+      border: 1px solid rgba(212,175,55,.4); border-radius: 4px; padding: 4px 12px;
+    }
+
+    main { flex: 1; display: flex; padding: 24px 32px; gap: 28px; }
+
+    /* 舞台 */
+    .stage {
+      width: 600px; height: 660px; position: relative;
+      border: 1px solid rgba(212,175,55,0.22); border-radius: 10px;
+      background:
+        radial-gradient(ellipse 70% 40% at 50% 88%, rgba(0,0,0,0.7), transparent 70%),
+        linear-gradient(180deg, #201c15 0%, #14110d 100%);
+      overflow: hidden;
+    }
+    .stage .stage-label {
+      position: absolute; top: 14px; left: 16px; font-size: 13px; color: #9c8f6e; letter-spacing: 1px;
+    }
+    .stage .facing-label {
+      position: absolute; top: 14px; right: 16px; font-size: 13px; color: #7fb98a;
+    }
+    .stage .preload-status {
+      position: absolute; top: 36px; left: 16px; font-size: 12px; color: #9c8f6e; letter-spacing: 1px;
+    }
+    .warrior-wrap {
+      position: absolute; left: 50%; bottom: 26px;
+      width: 360px; height: 560px;
+      transform: translateX(-50%);
+      transform-origin: bottom center;
+    }
+    .warrior-wrap.mirror { transform: translateX(-50%) scaleX(-1); }
+    .warrior-wrap img {
+      width: 100%; height: 100%; object-fit: contain;
+      filter: drop-shadow(0 14px 24px rgba(0,0,0,0.8));
+    }
+    .stage .ground-shadow {
+      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+      width: 280px; height: 30px; border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0.85), transparent 70%);
+      filter: blur(4px);
+    }
+    .stage .action-caption {
+      position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+      font-size: 15px; color: #f0d98c; letter-spacing: 3px;
+    }
+
+    /* 控制面板 */
+    .panel { flex: 1; display: flex; flex-direction: column; gap: 22px; }
+    .section {
+      border: 1px solid rgba(212,175,55,0.18); border-radius: 10px;
+      padding: 18px 20px; background: rgba(255,255,255,0.03);
+    }
+    .section h2 { font-size: 15px; color: #c9b87a; margin-bottom: 14px; letter-spacing: 1px; }
+
+    .action-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+    .action-buttons button {
+      width: 108px; height: 46px; cursor: pointer;
+      background: linear-gradient(180deg, #3a3122, #241e14);
+      border: 1px solid rgba(212,175,55,0.45); border-radius: 6px;
+      color: #e8dcc0; font-size: 16px; letter-spacing: 2px;
+      transition: all .15s ease;
+    }
+    .action-buttons button:hover { border-color: #f0d98c; color: #f0d98c; }
+    .action-buttons button.active {
+      background: linear-gradient(180deg, #6b5526, #4a3a1a);
+      color: #ffe9a8; box-shadow: 0 0 16px rgba(212,175,55,0.35);
+    }
+
+    .row { display: flex; align-items: center; gap: 16px; }
+    .row label { font-size: 14px; color: #c9b87a; width: 92px; }
+    .row input[type="range"] { flex: 1; accent-color: #c9a227; }
+    .row .val { font-size: 14px; color: #e8dcc0; width: 70px; text-align: right; }
+
+    .facing-buttons { display: flex; gap: 12px; }
+    .facing-buttons button {
+      flex: 1; height: 42px; cursor: pointer; border-radius: 6px;
+      background: #241e14; border: 1px solid rgba(212,175,55,0.35);
+      color: #e8dcc0; font-size: 15px;
+    }
+    .facing-buttons button.active {
+      background: #4a3a1a; color: #ffe9a8; border-color: #f0d98c;
+    }
+
+    .frame-strip { display: flex; gap: 10px; flex-wrap: wrap; }
+    .frame-strip .thumb {
+      width: 72px; height: 96px; border: 1px solid rgba(212,175,55,0.25);
+      border-radius: 4px; overflow: hidden; position: relative; background: #0d0b08;
+    }
+    .frame-strip .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .frame-strip .thumb.current { border-color: #f0d98c; box-shadow: 0 0 10px rgba(240,217,140,0.5); }
+    .frame-strip .thumb .idx {
+      position: absolute; left: 4px; bottom: 2px; font-size: 11px; color: #f0d98c;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    .note { font-size: 13px; line-height: 1.9; color: #9c8f6e; }
+    .note b { color: #c9b87a; }
+  </style>
+</head>
+<body>
+  <main data-canvas-root style="width:1280px;height:820px;">
+    <header>
+      <h1>关羽 · 序列帧动态样板</h1>
+      <span class="sub">多帧组合动作 · 朝向统一 · 类精灵立绘</span>
+      <span class="tag">样板 11 帧 / 5 个动作</span>
+    </header>
+
+    <div style="flex:1; display:flex; padding:24px 32px; gap:28px;">
+      <!-- 舞台 -->
+      <section class="stage">
+        <span class="stage-label">战斗立绘舞台</span>
+        <span class="facing-label" id="facingLabel">朝右 · 玩家方</span>
+        <span class="preload-status" id="preloadStatus">预载中 0/11</span>
+        <div class="ground-shadow"></div>
+        <div class="warrior-wrap" id="warriorWrap">
+          <img id="warriorImg" alt="关羽" />
+        </div>
+        <div class="action-caption" id="actionCaption">待机 · 呼吸循环</div>
+      </section>
+
+      <!-- 控制面板 -->
+      <section class="panel">
+        <div class="section">
+          <h2>动作切换</h2>
+          <div class="action-buttons" id="actionButtons"></div>
+        </div>
+
+        <div class="section">
+          <h2>朝向</h2>
+          <div class="facing-buttons">
+            <button id="faceRight" class="active">朝右（玩家方）</button>
+            <button id="faceLeft">朝左（敌方镜像）</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>帧间隔（毫秒 / 帧）</h2>
+          <div class="row">
+            <label>播放速度</label>
+            <input type="range" id="fpsRange" min="80" max="1200" step="20" value="500" />
+            <span class="val" id="fpsVal">500 ms</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>当前动作帧序列</h2>
+          <div class="frame-strip" id="frameStrip"></div>
+        </div>
+
+        <div class="section note">
+          <b>样板说明：</b>每个动作由多张姿态帧按顺序播放，待机 / 防御 / 胜利 / 失败为循环帧；攻击为单次动作，播完自动回到待机。
+          所有帧统一三分之二侧身、朝右面向敌人，全身立绘、脚底基线对齐、深墨纯色背景，便于在战斗场景中羽化融合。后续可按此规范补齐暴击、大招帧，并用同一引擎接入战斗状态机。
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const FRAME_BASE = "https://aka.doubaocdn.com/s/";
+    const ACTIONS = {
+      idle:    { label: "待机",   loop: true,  ms: 900,  frames: ["tEXDKiDwod", "Xmo4rUeb5D"] },
+      attack:  { label: "攻击",   loop: false, ms: 180, frames: ["xOOQQaTbZ8", "dsxRCI0H3b", "GUsCH9h5BA"] },
+      defend:  { label: "防御",   loop: true,  ms: 500, frames: ["blY1G2cO1U", "66aCWlI91t"] },
+      victory: { label: "胜利",   loop: true,  ms: 800, frames: ["UXM1tlqdLV", "A79ItTss9H"] },
+      defeat:  { label: "失败",   loop: true,  ms: 1000, frames: ["UJbUlsWUdK", "qDeqLSykTQ"] }
+    };
+
+    const img = document.getElementById("warriorImg");
+    const wrap = document.getElementById("warriorWrap");
+    const caption = document.getElementById("actionCaption");
+    const buttonsBox = document.getElementById("actionButtons");
+    const strip = document.getElementById("frameStrip");
+    const fpsRange = document.getElementById("fpsRange");
+    const fpsVal = document.getElementById("fpsVal");
+    const preloadStatus = document.getElementById("preloadStatus");
+
+    let current = "idle";
+    let idx = 0;
+    let timer = null;
+    let mirror = false;
+
+    function frameUrl(code) { return FRAME_BASE + code; }
+
+    // 全量预加载：页面打开即拉取全部压缩帧，切换动作时直接命中缓存，不再按需等待下载
+    const allCodes = [...new Set(Object.values(ACTIONS).flatMap(a => a.frames))];
+    const cache = new Map();
+    let loadedCount = 0;
+
+    function preloaded(code) {
+      const im = cache.get(code);
+      return !!(im && im.complete && im.naturalWidth > 0);
+    }
+
+    function updatePreload() {
+      if (preloadStatus) {
+        preloadStatus.textContent = loadedCount >= allCodes.length ? "帧资源已预载" : `预载中 ${loadedCount}/${allCodes.length}`;
+        preloadStatus.style.color = loadedCount >= allCodes.length ? "#7fb98a" : "#9c8f6e";
+      }
+    }
+
+    function preloadAll() {
+      allCodes.forEach(code => {
+        const im = new Image();
+        im.onload = im.onerror = () => { loadedCount++; updatePreload(); };
+        im.src = frameUrl(code);
+        cache.set(code, im);
+      });
+      updatePreload();
+    }
+
+    function renderFrame() {
+      const act = ACTIONS[current];
+      const code = act.frames[idx];
+      // 缓存命中直接切换；未命中时挂 onload，加载完成且仍是当前帧再替换，避免黑屏或错帧
+      if (preloaded(code)) {
+        img.src = frameUrl(code);
+      } else {
+        const pending = new Image();
+        pending.onload = () => {
+          if (current === act && act.frames[idx] === code) img.src = frameUrl(code);
+        };
+        pending.src = frameUrl(code);
+      }
+      // 缩略图高亮
+      [...strip.children].forEach((el, i) => el.classList.toggle("current", i === idx));
+    }
+
+    function stopTimer() { if (timer) { clearTimeout(timer); timer = null; } }
+
+    function scheduleNext() {
+      stopTimer();
+      const act = ACTIONS[current];
+      const ms = parseInt(fpsRange.value, 10);
+      timer = setTimeout(() => {
+        if (act.loop) {
+          idx = (idx + 1) % act.frames.length;
+          renderFrame();
+          scheduleNext();
+        } else if (idx < act.frames.length - 1) {
+          idx += 1;
+          renderFrame();
+          scheduleNext();
+        } else {
+          // 单次动作播完，停顿后回到待机
+          timer = setTimeout(() => setAction("idle"), 500);
+        }
+      }, ms);
+    }
+
+    function setAction(action) {
+      current = action;
+      idx = 0;
+      const act = ACTIONS[action];
+      caption.textContent = act.label + (act.loop ? " · 循环" : " · 单次播放");
+      [...buttonsBox.children].forEach(b => b.classList.toggle("active", b.dataset.action === action));
+      buildStrip();
+      renderFrame();
+      scheduleNext();
+    }
+
+    function buildStrip() {
+      const act = ACTIONS[current];
+      strip.innerHTML = "";
+      act.frames.forEach((code, i) => {
+        const thumb = document.createElement("div");
+        thumb.className = "thumb";
+        const timg = document.createElement("img");
+        timg.alt = `帧${i + 1}`;
+        let retried = false;
+        timg.onerror = () => {
+          // 偶发边缘节点未命中导致加载失败时，延迟自动重载一次
+          if (!retried) { retried = true; setTimeout(() => { timg.src = frameUrl(code); }, 300); }
+        };
+        timg.src = frameUrl(code);
+        const tag = document.createElement("span");
+        tag.className = "idx";
+        tag.textContent = String(i + 1);
+        thumb.appendChild(timg);
+        thumb.appendChild(tag);
+        thumb.addEventListener("click", () => { idx = i; renderFrame(); });
+        strip.appendChild(thumb);
+      });
+    }
+
+    // 动作按钮
+    Object.entries(ACTIONS).forEach(([key, act]) => {
+      const btn = document.createElement("button");
+      btn.dataset.action = key;
+      btn.textContent = act.label;
+      btn.addEventListener("click", () => setAction(key));
+      buttonsBox.appendChild(btn);
+    });
+
+    // 朝向
+    const faceRight = document.getElementById("faceRight");
+    const faceLeft = document.getElementById("faceLeft");
+    const facingLabel = document.getElementById("facingLabel");
+    function setFacing(left) {
+      mirror = left;
+      wrap.classList.toggle("mirror", mirror);
+      faceLeft.classList.toggle("active", mirror);
+      faceRight.classList.toggle("active", !mirror);
+      facingLabel.textContent = mirror ? "朝左 · 敌方镜像" : "朝右 · 玩家方";
+    }
+    faceRight.addEventListener("click", () => setFacing(false));
+    faceLeft.addEventListener("click", () => setFacing(true));
+
+    // 帧率
+    fpsRange.addEventListener("input", () => {
+      fpsVal.textContent = fpsRange.value + " ms";
+      scheduleNext();
+    });
+
+    preloadAll();
+    setAction("idle");
+  </script>
+</body>
+</html>

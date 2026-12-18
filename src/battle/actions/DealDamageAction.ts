@@ -23,7 +23,7 @@ export class DealDamageAction extends GameAction {
     this.tags = tags;
     this.damageType = damageType;
     this.onFatalActions = onFatalActions;
-    this.duration = 0.22;
+    this.duration = 0.42;
   }
 
   public async execute(ctx: any): Promise<void> {
@@ -37,10 +37,12 @@ export class DealDamageAction extends GameAction {
       this.damageType
     );
 
+    const isCrit = this.baseDamage >= 14 || this.tags.includes('HEAVY') || this.tags.includes('FATAL');
+    const isUltimate = this.baseDamage >= 20 || this.tags.includes('DRAGON') || this.tags.includes('ULTIMATE');
+
     if (ctx.vfxManager) {
       if (this.source && this.source.id) {
-        const isCrit = this.baseDamage >= 14 || this.tags.includes('HEAVY') || this.tags.includes('FATAL');
-        const isUltimate = this.baseDamage >= 20 || this.tags.includes('DRAGON') || this.tags.includes('ULTIMATE');
+        // Phase 1: Attacker rushes forward across the arena with motion trail
         ctx.vfxManager.triggerAttackAnimation(
           this.source.id,
           this.target ? this.target.id : undefined,
@@ -48,8 +50,15 @@ export class DealDamageAction extends GameAction {
           isUltimate
         );
       }
+
+      // Phase 2: Seer Timeline synchronized strike frame (~340ms scaled by battle speed as unit rushes across arena and connects)
+      const currentSpeed = ctx.battleSpeed || (ctx.stateMachine && ctx.stateMachine.battleSpeed) || 1.0;
+      await new Promise((r) => setTimeout(r, Math.max(30, Math.round(340 / currentSpeed))));
+
+      // Phase 3: Screen Trauma Shake & Target Recoil
       if (this.target && this.target.id) {
         ctx.vfxManager.triggerHitAnimation(this.target.id);
+        ctx.vfxManager.triggerScreenShake(isCrit ? 'heavy' : 'medium');
       }
 
       if (this.tags.includes('FIRE') || this.damageType === 'FIRE') {
@@ -58,6 +67,9 @@ export class DealDamageAction extends GameAction {
         ctx.vfxManager.playThunderEffect(this.target);
       } else if (this.tags.includes('DART')) {
         ctx.vfxManager.playDartEffect(this.target);
+      } else if (this.source && this.source.id && !this.source.id.startsWith('enemy') && !this.source.id.startsWith('boss') && !this.source.id.startsWith('elite')) {
+        // Player General Specific attack visual effects
+        ctx.vfxManager.playGeneralAttackVfx(this.source.id, this.target, isCrit, isUltimate);
       } else {
         const isCrescent = this.tags.includes('BLADE') || this.baseDamage >= 12;
         ctx.vfxManager.playSlashEffect(this.target, isCrescent);
@@ -69,15 +81,25 @@ export class DealDamageAction extends GameAction {
         ctx.soundEngine.playFire();
       } else if (this.tags.includes('THUNDER')) {
         ctx.soundEngine.playThunder();
+      } else if (this.tags.includes('DART') || this.tags.includes('BOW')) {
+        ctx.soundEngine.playBowArrow();
+      } else if (this.tags.includes('SPEAR')) {
+        ctx.soundEngine.playSpearThrust();
+      } else if (isCrit) {
+        ctx.soundEngine.playHeavyHit();
       } else {
         ctx.soundEngine.playSlash();
       }
     }
 
+    // Phase 4: Target takes damage & Ghost HP Bar drops with lagging delay
     const unblockedDmg = this.target.takeDamage(finalDmg, this.damageType);
 
     if (ctx.vfxManager) {
-      ctx.vfxManager.spawnDamageText(this.target, finalDmg, this.damageType);
+      ctx.vfxManager.spawnDamageText(this.target, finalDmg, this.damageType, isCrit);
+      if (this.target && this.target.id) {
+        ctx.vfxManager.updateUnitHpBarWithGhost(this.target.id, this.target.currentHp, this.target.maxHp);
+      }
     }
 
     if (this.damageType === 'NORMAL' && this.source) {
@@ -98,6 +120,9 @@ export class DealDamageAction extends GameAction {
     }
 
     if (this.target.isDead()) {
+      if (ctx.soundEngine && this.target.enemy_id) {
+        ctx.soundEngine.playCharacterVoice(this.target.enemy_id, 'defeat');
+      }
       if (this.onFatalActions && this.onFatalActions.length > 0) {
         for (const actionDef of this.onFatalActions) {
           ctx.executeCardActionDef(actionDef, this.source, this.target);

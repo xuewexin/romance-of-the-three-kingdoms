@@ -1,4 +1,106 @@
-export type CharacterId = 'GUAN_YU' | 'ZHUGE_LIANG' | 'GAN_NING';
+export type FactionId = 'SHU' | 'WEI' | 'WU' | 'QUN';
+
+export type CharacterId =
+  // 蜀汉
+  | 'LIU_BEI'
+  | 'GUAN_YU'
+  | 'ZHAO_YUN'
+  | 'ZHUGE_LIANG'
+  | 'ZHANG_FEI'
+  | 'MA_CHAO'
+  | 'HUANG_ZHONG'
+  | 'PANG_TONG'
+  | 'JIANG_WEI'
+  | 'WEI_YAN'
+  // 曹魏
+  | 'CAO_CAO'
+  | 'XIAHOU_DUN'
+  | 'XIAHOU_YUAN'
+  | 'ZHANG_LIAO'
+  | 'SIMA_YI'
+  | 'DIAN_WEI'
+  | 'XU_CHU'
+  | 'GUO_JIA'
+  | 'XU_HUANG'
+  | 'ZHEN_JI'
+  // 东吴
+  | 'SUN_QUAN'
+  | 'ZHOU_YU'
+  | 'GAN_NING'
+  | 'SUN_CE'
+  | 'LU_XUN'
+  | 'TAISHI_CI'
+  | 'LU_MENG'
+  | 'HUANG_GAI'
+  | 'SUN_SHANGXIANG'
+  // 群雄豪杰
+  | 'LU_BU'
+  | 'DIAO_CHAN'
+  | 'ZHANG_JIAO'
+  | 'YUAN_SHAO'
+  | 'YUAN_SHU'
+  | 'GONGSUN_ZAN';
+
+export interface GeneralDef {
+  id: CharacterId;
+  name: string;
+  title: string;
+  faction: FactionId;
+  avatarChar: string;
+  maxHp: number;
+  attackBonus: number;
+  blockBonus: number;
+  energy: number;
+  traitName: string;
+  traitDesc: string;
+  supportSkillName: string;
+  supportSkillDesc: string;
+  supportCooldown: number; // in turns
+  vfxType: string;
+}
+
+export type EquipmentType = 'WEAPON' | 'MOUNT' | 'TREASURE';
+
+export interface EquipmentItem {
+  id: string;
+  name: string;
+  type: EquipmentType;
+  rarity: 'COMMON' | 'UNCOMMON' | 'RARE' | 'LEGENDARY';
+  description: string;
+  flavor: string;
+  stats: {
+    damageBonus?: number;
+    blockBonus?: number;
+    maxHpBonus?: number;
+    energyBonus?: number;
+    cardDrawBonus?: number;
+    thornsBonus?: number;
+    critBonus?: number;
+  };
+  exclusiveGeneralId?: CharacterId;
+  isExclusive?: boolean;
+  goldPrice?: number;
+  synergyName?: string;
+  synergyBonusDesc?: string;
+}
+
+export interface SynergyDef {
+  id: string;
+  name: string;
+  generalId: CharacterId;
+  weaponId?: string;
+  mountId?: string;
+  description: string;
+}
+
+export interface GameSettings {
+  sfxVolume: number;
+  bgmVolume: number;
+  battleSpeed: number;
+  screenShake: boolean;
+  autoSave: boolean;
+  isMuted?: boolean;
+}
 
 export type CardRarity = 'COMMON' | 'UNCOMMON' | 'RARE' | 'CURSE' | 'STATUS';
 export type CardType = 'ATTACK' | 'SKILL' | 'POWER';
@@ -22,16 +124,24 @@ export interface CardActionDef {
 
 export interface CardData {
   id: string;
+  instanceId?: string;
   name: string;
   character: CharacterId | 'NEUTRAL';
   rarity: CardRarity;
   type: CardType;
   cost: number;
+  damage?: number;
+  block?: number;
   target: TargetType;
   exhaust?: boolean;
   retain?: boolean;
+  innate?: boolean;
   tags?: string[];
   description: string;
+  artUrl?: string;
+  suit?: string;
+  rank?: string;
+  flavorText?: string;
   base_stats: Record<string, number>;
   upgraded_stats?: Record<string, number>;
   actions: CardActionDef[];
@@ -125,7 +235,7 @@ export interface RelicDef {
   counter?: number;
 }
 
-export type MapNodeType = 'BATTLE' | 'ELITE' | 'REST' | 'SHOP' | 'EVENT' | 'TREASURE' | 'BOSS';
+export type MapNodeType = 'BATTLE' | 'ELITE' | 'REST' | 'SHOP' | 'EVENT' | 'TREASURE' | 'BOSS' | 'HERO_CAMP';
 
 export interface MapNode {
   id: string;

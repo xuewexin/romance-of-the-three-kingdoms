@@ -1,43 +1,46 @@
 [
   {
     "enemy_id": "boss_destiny_spirit",
-    "name": "建安天命之灵",
-    "title": "九鼎煞气源核",
-    "max_hp_range": [480, 500],
+    "name": "大魏太傅·司马懿",
+    "title": "鹰视狼顾 · 冢虎之谋",
+    "max_hp_range": [370, 405],
     "moves": {
       "HISTORICAL_DECREE": {
         "intent_type": "BUFF",
-        "description": "天命律令：获得 30 点格挡，获得 5 层【刚烈】！",
+        "max_consecutive": 1,
+        "description": "坚守不出·渭水坚壁：获得 24 点格挡，并获得 3 层【刚烈】！",
         "actions": [
-          { "type": "GAIN_BLOCK", "target": "SELF", "value": 30 },
-          { "type": "APPLY_BUFF", "target": "SELF", "buff_id": "THORNS", "stacks": 5 }
+          { "type": "GAIN_BLOCK", "target": "SELF", "value": 24 },
+          { "type": "APPLY_BUFF", "target": "SELF", "buff_id": "THORNS", "stacks": 3 }
         ]
       },
       "SAMSARA_COLLAPSE": {
-        "intent_type": "ATTACK",
-        "base_damage": 32,
+        "intent_type": "ATTACK_DEBUFF",
+        "base_damage": 23,
         "hits": 1,
-        "description": "岁月湮灭：造成 32 点毁灭时空伤害！",
+        "max_consecutive": 2,
+        "description": "冢虎破阵：造成 23 点谋略重击，并对我军施加 2 层【怯战】！",
         "actions": [
-          { "type": "DEAL_DAMAGE", "value": 32 },
-          { "type": "APPLY_BUFF_PLAYER", "buff_id": "FRAIL", "stacks": 3 }
+          { "type": "DEAL_DAMAGE", "value": 23 },
+          { "type": "APPLY_BUFF_PLAYER", "buff_id": "WEAK", "stacks": 2 }
         ]
       },
       "NINE_TRIPODS_STORM": {
         "intent_type": "MULTI_ATTACK",
-        "base_damage": 7,
-        "hits": 6,
-        "description": "九鼎碎裂：造成 7x6 点暴烈穿魂打击！",
+        "base_damage": 6,
+        "hits": 4,
+        "max_consecutive": 1,
+        "description": "上方谷突围·四面合击：造成 6x4 点连击！",
         "actions": [
-          { "type": "DEAL_MULTI_DAMAGE", "value": 7, "hits": 6 }
+          { "type": "DEAL_MULTI_DAMAGE", "value": 6, "hits": 4 }
         ]
       }
     },
     "ai_pattern": {
       "turn_1": "HISTORICAL_DECREE",
       "default_weights": {
-        "SAMSARA_COLLAPSE": 40,
-        "NINE_TRIPODS_STORM": 40,
+        "SAMSARA_COLLAPSE": 44,
+        "NINE_TRIPODS_STORM": 36,
         "HISTORICAL_DECREE": 20
       }
     }

@@ -1,0 +1,198 @@
+{
+  "frameSize": [
+    480,
+    640
+  ],
+  "states": [
+    "idle",
+    "attack",
+    "defend",
+    "crit",
+    "ultimate",
+    "defeat",
+    "victory"
+  ],
+  "note": "状态 done = 七态图齐备；pending = 目录内仅有 idle.png 占位，代码自动回退待机图。提示词线索见 src/data/characterArt.ts。",
+  "characters": {
+    "guanyu": {
+      "id": "GUAN_YU",
+      "name": "关羽",
+      "faction": "SHU",
+      "status": "done"
+    },
+    "zhugeliang": {
+      "id": "ZHUGE_LIANG",
+      "name": "诸葛亮",
+      "faction": "SHU",
+      "status": "done"
+    },
+    "ganning": {
+      "id": "GAN_NING",
+      "name": "甘宁",
+      "faction": "WU",
+      "status": "done"
+    },
+    "liu_bei": {
+      "id": "LIU_BEI",
+      "name": "刘备",
+      "faction": "SHU",
+      "status": "done"
+    },
+    "zhao_yun": {
+      "id": "ZHAO_YUN",
+      "name": "赵云",
+      "faction": "SHU",
+      "status": "done"
+    },
+    "zhang_fei": {
+      "id": "ZHANG_FEI",
+      "name": "张飞",
+      "faction": "SHU",
+      "status": "done"
+    },
+    "ma_chao": {
+      "id": "MA_CHAO",
+      "name": "马超",
+      "faction": "SHU",
+      "status": "done"
+    },
+    "huang_zhong": {
+      "id": "HUANG_ZHONG",
+      "name": "黄忠",
+      "faction": "SHU",
+      "status": "done"
+    },
+    "pang_tong": {
+      "id": "PANG_TONG",
+      "name": "庞统",
+      "faction": "SHU",
+      "status": "done"
+    },
+    "jiang_wei": {
+      "id": "JIANG_WEI",
+      "name": "姜维",
+      "faction": "SHU",
+      "status": "done"
+    },
+    "caocao": {
+      "id": "CAO_CAO",
+      "name": "曹操",
+      "faction": "WEI",
+      "status": "done"
+    },
+    "xiahou_dun": {
+      "id": "XIAHOU_DUN",
+      "name": "夏侯惇",
+      "faction": "WEI",
+      "status": "done"
+    },
+    "zhang_liao": {
+      "id": "ZHANG_LIAO",
+      "name": "张辽",
+      "faction": "WEI",
+      "status": "done"
+    },
+    "sima_yi": {
+      "id": "SIMA_YI",
+      "name": "司马懿",
+      "faction": "WEI",
+      "status": "done"
+    },
+    "dian_wei": {
+      "id": "DIAN_WEI",
+      "name": "典韦",
+      "faction": "WEI",
+      "status": "done"
+    },
+    "guo_jia": {
+      "id": "GUO_JIA",
+      "name": "郭嘉",
+      "faction": "WEI",
+      "status": "done"
+    },
+    "xu_huang": {
+      "id": "XU_HUANG",
+      "name": "徐晃",
+      "faction": "WEI",
+      "status": "done"
+    },
+    "zhen_ji": {
+      "id": "ZHEN_JI",
+      "name": "甄姬",
+      "faction": "WEI",
+      "status": "done"
+    },
+    "zhou_yu": {
+      "id": "ZHOU_YU",
+      "name": "周瑜",
+      "faction": "WU",
+      "status": "done"
+    },
+    "sun_ce": {
+      "id": "SUN_CE",
+      "name": "孙策",
+      "faction": "WU",
+      "status": "pending"
+    },
+    "lu_xun": {
+      "id": "LU_XUN",
+      "name": "陆逊",
+      "faction": "WU",
+      "status": "pending"
+    },
+    "taishi_ci": {
+      "id": "TAISHI_CI",
+      "name": "太史慈",
+      "faction": "WU",
+      "status": "pending"
+    },
+    "lu_meng": {
+      "id": "LU_MENG",
+      "name": "吕蒙",
+      "faction": "WU",
+      "status": "pending"
+    },
+    "huang_gai": {
+      "id": "HUANG_GAI",
+      "name": "黄盖",
+      "faction": "WU",
+      "status": "pending"
+    },
+    "sun_shangxiang": {
+      "id": "SUN_SHANGXIANG",
+      "name": "孙尚香",
+      "faction": "WU",
+      "status": "pending"
+    },
+    "lvbu": {
+      "id": "LU_BU",
+      "name": "吕布",
+      "faction": "QUN",
+      "status": "pending"
+    },
+    "diao_chan": {
+      "id": "DIAO_CHAN",
+      "name": "貂蝉",
+      "faction": "QUN",
+      "status": "pending"
+    },
+    "zhang_jiao": {
+      "id": "ZHANG_JIAO",
+      "name": "张角",
+      "faction": "QUN",
+      "status": "pending"
+    },
+    "yuan_shao": {
+      "id": "YUAN_SHAO",
+      "name": "袁绍",
+      "faction": "QUN",
+      "status": "pending"
+    },
+    "yuan_shu": {
+      "id": "YUAN_SHU",
+      "name": "袁术",
+      "faction": "QUN",
+      "status": "pending"
+    }
+  }
+}

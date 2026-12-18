@@ -85,19 +85,30 @@ export class DagMapGenerator {
         }
       }
 
-      // 1. 确保本层所有节点至少拥有 1 个通往下一层的通路，杜绝死胡同
+      // 1. 确保本层所有节点至少拥有 1 个通往下一层的通路，且绝对不交叉连线
       for (const col of currentCols) {
         const fromId = getNodeId(floor, col);
         const fromNode = nodes.get(fromId);
         if (fromNode && fromNode.children.length === 0) {
-          let targetCol = col;
+          const validNextCols = [col, col - 1, col + 1].filter((c) => {
+            if (c < 0 || c >= numCols) return false;
+            for (const [prevC, prevNextC] of edges) {
+              if ((prevC < col && prevNextC > c) || (prevC > col && prevNextC < c)) {
+                return false;
+              }
+            }
+            return true;
+          });
+          let targetCol = validNextCols[0] ?? col;
           if (nextColSet.size > 0) {
-            const arr = Array.from(nextColSet);
-            arr.sort((a, b) => Math.abs(a - col) - Math.abs(b - col));
-            targetCol = arr[0];
-          } else {
-            nextColSet.add(targetCol);
+            const existingValid = validNextCols.filter((c) => nextColSet.has(c));
+            if (existingValid.length > 0) {
+              existingValid.sort((a, b) => Math.abs(a - col) - Math.abs(b - col));
+              targetCol = existingValid[0];
+            }
           }
+          edges.push([col, targetCol]);
+          nextColSet.add(targetCol);
           const toId = getNodeId(nextFloor, targetCol);
           if (!nodes.has(toId)) {
             nodes.set(toId, {
@@ -112,7 +123,6 @@ export class DagMapGenerator {
           const toNode = nodes.get(toId)!;
           if (!fromNode.children.includes(toId)) fromNode.children.push(toId);
           if (!toNode.parents.includes(fromId)) toNode.parents.push(fromId);
-          nextColSet.add(targetCol);
         }
       }
 
@@ -180,10 +190,13 @@ export class DagMapGenerator {
       } else if (node.floor === 14) {
         node.type = 'BOSS';
       } else {
-        // Pool of available types based on floor
+        // Pool of available types based on floor (Slay the Spire pacing with mid-act campfires)
         let pool: MapNodeType[] = ['BATTLE', 'EVENT', 'SHOP'];
+        if (node.floor >= 3) {
+          pool.push('HERO_CAMP', 'REST');
+        }
         if (node.floor >= 5) {
-          pool.push('ELITE', 'REST');
+          pool.push('ELITE');
         }
 
         // Check parents to prevent consecutive duplicates
@@ -192,16 +205,18 @@ export class DagMapGenerator {
           if (t === 'REST' && parentTypes.includes('REST')) return false;
           if (t === 'SHOP' && parentTypes.includes('SHOP')) return false;
           if (t === 'ELITE' && parentTypes.includes('ELITE')) return false;
+          if (t === 'HERO_CAMP' && parentTypes.includes('HERO_CAMP')) return false;
           return true;
         });
 
-        // Weights
+        // Weights (balanced sustain: more Rest camps & Events so HP doesn't bleed too fast)
         const weights: Record<MapNodeType, number> = {
-          BATTLE: 45,
-          EVENT: 25,
-          SHOP: 12,
-          ELITE: node.floor >= 5 ? 15 : 0,
-          REST: node.floor >= 5 ? 12 : 0,
+          BATTLE: 38,
+          EVENT: 24,
+          SHOP: 11,
+          HERO_CAMP: node.floor >= 3 ? 11 : 0,
+          ELITE: node.floor >= 5 ? 14 : 0,
+          REST: node.floor >= 3 ? 16 : 0,
           TREASURE: 0,
           BOSS: 0
         };
